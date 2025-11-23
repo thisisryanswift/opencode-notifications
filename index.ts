@@ -10,6 +10,16 @@ export const NotifyPlugin: Plugin = async ({ client, $ }) => {
         let messageText = "Task Completed"
         
         try {
+          // 1. Check if this is a main session or a subagent (child) session
+          const sessionResult = await client.session.get({ 
+            path: { id: sessionID } 
+          })
+          
+          // If it has a parentID, it's a subagent. Skip notification.
+          if (sessionResult.data && sessionResult.data.parentID) {
+            return
+          }
+
           // Fetch the session messages to find the last response
           const response = await client.session.messages({ 
             path: { id: sessionID }
